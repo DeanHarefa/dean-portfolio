@@ -1,84 +1,40 @@
 import React from 'react'
+import { useCvData } from '../../data/cvData'
 
 const Backend = () => {
+    const { skills } = useCvData();
+    const list = skills.hardSkills || [];
+    const mid = Math.ceil(list.length / 2);
+    const leftGroup = list.slice(0, mid);
+    const rightGroup = list.slice(mid);
+
     return (
         <div className="skills__content">
             <h3 className="skills__title">Hard Skills</h3>
 
             <div className="skills__box">
                 <div className="skills__group">
-                    <div className="skills__data">
-                        <i class="bx bx-badge-check"></i>
-                        <div>
-                            <h3 className='skills__name'>React JS</h3>
+                    {leftGroup.map((skill, idx) => (
+                        <div className="skills__data" key={skill.id || idx}>
+                            <i className="bx bx-badge-check"></i>
+                            <div>
+                                <h3 className='skills__name'>{skill.name}</h3>
+                                {skill.level && <span className='skills__level'>{skill.level}</span>}
+                            </div>
                         </div>
-                    </div>
-
-                    <div className="skills__data">
-                        <i class="bx bx-badge-check"></i>
-                        <div>
-                            <h3 className='skills__name'>MySQL</h3>
-
-                        </div>
-                    </div>
-
-                    <div className="skills__data">
-                        <i class="bx bx-badge-check"></i>
-                        <div>
-                            <h3 className='skills__name'>Defect Tracking & Management</h3>
-                        </div>
-                    </div>
-
-                    <div className="skills__data">
-                        <i class="bx bx-badge-check"></i>
-                        <div>
-                            <h3 className='skills__name'>Design Interface</h3>
-                        </div>
-                    </div>
-
-                    <div className="skills__data">
-                        <i class="bx bx-badge-check"></i>
-                        <div>
-                            <h3 className='skills__name'>Design UML</h3>
-                        </div>
-                    </div>
+                    ))}
                 </div>
 
                 <div className="skills__group">
-                    <div className="skills__data">
-                        <i class="bx bx-badge-check"></i>
-                        <div>
-                            <h3 className='skills__name'>Manual Testing</h3>
+                    {rightGroup.map((skill, idx) => (
+                        <div className="skills__data" key={skill.id || idx}>
+                            <i className="bx bx-badge-check"></i>
+                            <div>
+                                <h3 className='skills__name'>{skill.name}</h3>
+                                {skill.level && <span className='skills__level'>{skill.level}</span>}
+                            </div>
                         </div>
-                    </div>
-
-                    <div className="skills__data">
-                        <i class="bx bx-badge-check"></i>
-                        <div>
-                            <h3 className='skills__name'>Automation Testing</h3>
-                        </div>
-                    </div>
-
-                    <div className="skills__data">
-                        <i class="bx bx-badge-check"></i>
-                        <div>
-                            <h3 className='skills__name'>Web Testing</h3>
-                        </div>
-                    </div>
-
-                    <div className="skills__data">
-                        <i class="bx bx-badge-check"></i>
-                        <div>
-                            <h3 className='skills__name'>Mobile Testing</h3>
-                        </div>
-                    </div>
-
-                    <div className="skills__data">
-                        <i class="bx bx-badge-check"></i>
-                        <div>
-                            <h3 className='skills__name'>API Testing</h3>
-                        </div>
-                    </div>
+                    ))}
                 </div>
             </div>
         </div>

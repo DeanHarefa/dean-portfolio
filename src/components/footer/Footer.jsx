@@ -1,7 +1,11 @@
 import React from 'react'
 import "./footer.css"
+import { useCvData } from '../../data/cvData'
 
 const Footer = () => {
+    const { contact } = useCvData();
+    const footerSocials = (contact.items || []).filter((item) => item.showInFooter);
+
     return (
         <footer className='footer'>
             <div className="footer__container container">
@@ -15,29 +19,27 @@ const Footer = () => {
                     <li>
                         <a href="#portfolio" className='footer__link'>Projects</a>
                     </li>
-
-                    {/* <li>
-                        <a href="#testimonials" className='footer__link'>Testimonails</a>
-                    </li> */}
                 </ul>
 
                 <div className="footer__social">
-                    <a href="https://www.instagram.com/dean_harefa/" className='footer__social-link' target='_blank'>
-                        <i class="bx bxl-instagram" ></i>
-                    </a>
-                    <a href="https://www.facebook.com/DeanH24/" className='footer__social-link' target='_blank'>
-                        <i class="bx bxl-facebook"></i>
-                    </a>
-                    {/* <a href="https://www.instagram.com/dean_harefa/" className='footer__social-link' target='_blank'>
-                        <i class="bx bxl-twitter" ></i>
-                    </a> */}
+                    {footerSocials.map((item, idx) => (
+                        <a
+                            key={item.id || idx}
+                            href={item.url}
+                            className='footer__social-link'
+                            target='_blank'
+                            rel='noopener noreferrer'
+                            title={item.platform}
+                        >
+                            <i className={item.icon || 'bx bx-link'}></i>
+                        </a>
+                    ))}
                 </div>
                 <span className='footer__copy'>
                     &#169; DeanYankrisHarefa. All rigths reserved
                 </span>
             </div>
         </footer>
-
     )
 }
 

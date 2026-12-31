@@ -1,65 +1,59 @@
-import React, { useEffect, useState } from 'react'
-import { projectsData } from './Data'
-import { projectsNav } from './Data'
+import React, { useEffect, useMemo, useState } from 'react'
 import WorkItems from './WorkItems'
+import { useCvData } from '../../data/cvData'
 
 const Works = () => {
-    const [item, setItem] = useState({name:"all"});
-    const [projects, setProjects] = useState([]);
-    const [active, setActive] = useState(0);
+    const { portfolio } = useCvData();
+    const categories = portfolio.categories || ['all'];
+    const allProjects = useMemo(() => portfolio.projects || [], [portfolio.projects]);
 
-    // useEffect(()=>{
-    //     if(item.name === "all"){
-    //         setProjects(projectsData);
-    //     }else{
-    //         const newProjects = projectsData.filter((project) =>{
-    //             return project.category.toLowerCase() === item.name
-                
-    //         })
-    //         setProjects(newProjects);
-    //     }
-    // }, [item]);
+    const [item, setItem] = useState({ name: "all" });
+    const [projects, setProjects] = useState(allProjects);
+    const [active, setActive] = useState(0);
 
     useEffect(() => {
         if (item.name === "all") {
-            setProjects(projectsData);
+            setProjects(allProjects);
         } else {
-            const newProjects = projectsData.filter((project) => {
+            const newProjects = allProjects.filter((project) => {
                 if (Array.isArray(project.category)) {
-                    // Jika category adalah array, cek apakah item.name termasuk di dalamnya
-                    return project.category.some(kategori => kategori.toLowerCase() === item.name.toLowerCase());
+                    return project.category.some(
+                        (kategori) => kategori.toLowerCase() === item.name.toLowerCase()
+                    );
                 } else if (typeof project.category === 'string') {
-                    // Jika category adalah string, lakukan pembandingan langsung
                     return project.category.toLowerCase().includes(item.name.toLowerCase());
                 }
-                return false; // Jika category tidak terdefinisi atau tidak valid, kembalikan false
+                return false;
             });
             setProjects(newProjects);
         }
-    }, [item]);
+    }, [item, allProjects]);
 
     const handleClick = (e, index) => {
-        setItem({name: e.target.textContent.toLowerCase()})
+        setItem({ name: e.target.textContent.toLowerCase() });
         setActive(index);
     }
 
     return (
         <div>
             <div className="work__filters">
-                {projectsNav.map((item, index) => {
-                    return (
-                        <span onClick={(e) =>{handleClick(e, index);}} className={`${active === index ? "active-work" : ""} work__item`} key={index}>{item.name}</span>
-                    )
-                })}
+                {categories.map((cat, index) => (
+                    <span
+                        onClick={(e) => handleClick(e, index)}
+                        className={`${active === index ? "active-work" : ""} work__item`}
+                        key={index}
+                    >
+                        {cat}
+                    </span>
+                ))}
             </div>
 
             <div className="work__container container grid">
-                {projects.map((item)=>{
-                    return <WorkItems item={item} key={item.id}/>
-                })}
+                {projects.map((proj) => (
+                    <WorkItems item={proj} key={proj.id} />
+                ))}
             </div>
         </div>
-
     )
 }
 

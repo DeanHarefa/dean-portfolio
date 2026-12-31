@@ -1,37 +1,44 @@
 import React from 'react'
+import { useCvData } from '../../data/cvData'
 
 const Languange = () => {
-  return (
-    <div className="skills__content">
-        <h3 className="skills__title">Language</h3>
-        
-        <div className="skills__box">
-            <div className="skills__group">
-                <div className="skills__data">
-                    <i class="bx bx-badge-check"></i>
-                    <div>
-                        <h3 className='skills__name'>Indonesian</h3>
-                        <span className='skills__level'>Native</span>
-                    </div>
-                </div>
-                
-            </div>
+    const { skills } = useCvData();
+    const list = skills.languages || [];
+    const mid = Math.ceil(list.length / 2);
+    const leftGroup = list.slice(0, mid);
+    const rightGroup = list.slice(mid);
 
-            <div className="skills__group">
-                <div className="skills__data">
-                    <i class="bx bx-badge-check"></i>
-                    <div>
-                        <h3 className='skills__name'>English</h3>
-                        <span className='skills__level'>Intermediate</span>
-                    </div>
+    return (
+        <div className="skills__content">
+            <h3 className="skills__title">Language</h3>
+
+            <div className="skills__box">
+                <div className="skills__group">
+                    {leftGroup.map((lang, idx) => (
+                        <div className="skills__data" key={lang.id || idx}>
+                            <i className="bx bx-badge-check"></i>
+                            <div>
+                                <h3 className='skills__name'>{lang.name}</h3>
+                                {lang.level && <span className='skills__level'>{lang.level}</span>}
+                            </div>
+                        </div>
+                    ))}
                 </div>
 
-              
+                <div className="skills__group">
+                    {rightGroup.map((lang, idx) => (
+                        <div className="skills__data" key={lang.id || idx}>
+                            <i className="bx bx-badge-check"></i>
+                            <div>
+                                <h3 className='skills__name'>{lang.name}</h3>
+                                {lang.level && <span className='skills__level'>{lang.level}</span>}
+                            </div>
+                        </div>
+                    ))}
+                </div>
             </div>
         </div>
-    </div>
-    
-  )
+    )
 }
 
 export default Languange

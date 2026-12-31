@@ -2,52 +2,55 @@ import React, { useRef, useState } from 'react';
 import emailjs from '@emailjs/browser';
 import "./contact.css"
 import Swal from 'sweetalert2';
+import { useCvData } from '../../data/cvData';
 
 const Contact = () => {
-const form = useRef();
-// Buat validasi form error
-const [formErrors, setFormErrors] = useState({
-    name: '',
-    email: '',
-    project: '',
-    jobposition:'',
-});
+    const form = useRef();
+    const { contact } = useCvData();
+    const contactItems = (contact.items || []).filter((item) => item.showInContact !== false);
 
-const validateForm = () => {
-    const errors = {};
-    const formEl = form.current;
-    errors.name = !formEl['name'].value ? 'Name is required' : '';
-    errors.email = !formEl['email'].value ? 'Email is required' : '';
-    errors.project = !formEl['project'].value ? 'Project description is required' : '';
-    errors.jobposition = !formEl['jobposition'].value ? 'Job position is required' : '';
+    // Buat validasi form error
+    const [, setFormErrors] = useState({
+        name: '',
+        email: '',
+        project: '',
+        jobposition: '',
+    });
 
-     // Determine specific error message
-     if (!errors.name && !errors.email && !errors.jobposition) {
-        errors.general = '';
-    } else if (!formEl['name'].value && !formEl['email'].value && !formEl['jobposition'].value) {
-        errors.general = 'Please fill out all required fields!';
-    } else if (!formEl['name'].value && !formEl['email'].value) {
-        errors.general = 'Please fill out all required fields!';
-    } else if (!formEl['name'].value && !formEl['jobposition'].value) {
-        errors.general = 'Please fill out all required fields!';
-    } else if (!formEl['email'].value && !formEl['jobposition'].value) {
-        errors.general = 'Please fill out all required fields!';
-    } else if (!formEl['name'].value) {
-        errors.general = 'Please input name';
-    } else if (!formEl['email'].value) {
-        errors.general = 'Please input email';
-    } else if (!formEl['jobposition'].value) {
-        errors.general = 'Please input required job position';
-    }
+    const validateForm = () => {
+        const errors = {};
+        const formEl = form.current;
+        errors.name = !formEl['name'].value ? 'Name is required' : '';
+        errors.email = !formEl['email'].value ? 'Email is required' : '';
+        errors.project = !formEl['project'].value ? 'Project description is required' : '';
+        errors.jobposition = !formEl['jobposition'].value ? 'Job position is required' : '';
 
-    return errors;
-};
+        if (!errors.name && !errors.email && !errors.jobposition) {
+            errors.general = '';
+        } else if (!formEl['name'].value && !formEl['email'].value && !formEl['jobposition'].value) {
+            errors.general = 'Please fill out all required fields!';
+        } else if (!formEl['name'].value && !formEl['email'].value) {
+            errors.general = 'Please fill out all required fields!';
+        } else if (!formEl['name'].value && !formEl['jobposition'].value) {
+            errors.general = 'Please fill out all required fields!';
+        } else if (!formEl['email'].value && !formEl['jobposition'].value) {
+            errors.general = 'Please fill out all required fields!';
+        } else if (!formEl['name'].value) {
+            errors.general = 'Please input name';
+        } else if (!formEl['email'].value) {
+            errors.general = 'Please input email';
+        } else if (!formEl['jobposition'].value) {
+            errors.general = 'Please input required job position';
+        }
 
-  const sendEmail = (e) => {
-    e.preventDefault();
+        return errors;
+    };
 
-    const errors = validateForm();
-       if (errors.general) {
+    const sendEmail = (e) => {
+        e.preventDefault();
+
+        const errors = validateForm();
+        if (errors.general) {
             Swal.fire({
                 icon: 'error',
                 title: 'Oops...',
@@ -58,71 +61,66 @@ const validateForm = () => {
             return;
         }
 
-    emailjs.sendForm('service_6kyusnw', 'template_8xe08dl', form.current, {
-        publicKey: 'xZuQMiPsgXeZ5SM-U',
-      }).then((result) =>{
-        console.log('Email successfully sent!', result);
-        Swal.fire({
-            icon: 'success',
-            title: 'Success!',
-            text: 'Message successfully sent!',
-            confirmButtonColor: '#3085d6',
-            confirmButtonText: 'OK'
-        });
-        e.target.reset();
-        setFormErrors({ name: '', email: '', project: '' });
-      },(error)=>{
-        console.log('Failed to send email:', error);
-        Swal.fire({
-            icon: 'error',
-            title: 'Oops...',
-            text: 'Failed to send message!',
-            confirmButtonColor: '#d33',
-            confirmButtonText: 'OK'
-        });
-      }) 
-  };
+        emailjs.sendForm('service_6kyusnw', 'template_8xe08dl', form.current, {
+            publicKey: 'xZuQMiPsgXeZ5SM-U',
+        }).then((result) => {
+            console.log('Email successfully sent!', result);
+            Swal.fire({
+                icon: 'success',
+                title: 'Success!',
+                text: 'Message successfully sent!',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK'
+            });
+            e.target.reset();
+            setFormErrors({ name: '', email: '', project: '', jobposition: '' });
+        }, (error) => {
+            console.log('Failed to send email:', error);
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: 'Failed to send message!',
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'OK'
+            });
+        })
+    };
+
     return (
         <section className='contact section' id='contact'>
             <h2 className='section__title'>Get in touch</h2>
-            <span className='section__subtitle'>Contact Me</span>
+            <span className='section__subtitle'>{contact.subtitle || 'Contact Me'}</span>
 
             <div className="contact__container container grid">
                 <div className="cotact__content">
-                    <h3 className="contact__title">Talk to me</h3>
+                    <h3 className="contact__title">{contact.talkTitle || 'Talk to me'}</h3>
 
                     <div className="contact__info">
-                        <div className="contact__card">
-                            <i className="bx bx-mail-send contact__card-icon"></i>
+                        {contactItems.map((item, idx) => (
+                            <div className="contact__card" key={item.id || idx}>
+                                <i className={`${item.icon || 'bx bx-link'} contact__card-icon`}></i>
 
-                            <h3 className="contac__card-title">Email</h3>
-                            <span className="contact__card-data">dean.harefa10@gmail.com</span>
+                                <h3 className="contac__card-title">{item.platform}</h3>
+                                <span className="contact__card-data">{item.value}</span>
 
-                            <a href="mailto:dean.harefa10@gmail.com" className="contact__button">Write me <i className="bx bx-right-arrow-alt contact__button-icon"></i></a>
-                        </div>
-
-                        <div className="contact__card">
-                            <i className="bx bxl-whatsapp contact__card-icon"></i>
-
-                            <h3 className="contac__card-title">Whatsapp</h3>
-                            <span className="contact__card-data">081219085341</span>
-
-                            <a href="https://wa.me/6281219085341" className="contact__button">Write me <i className="bx bx-right-arrow-alt contact__button-icon"></i></a>
-                        </div>
-
-                        <div className="contact__card">
-                            <i className="bx bxl-instagram contact__card-icon"></i>
-
-                            <h3 className="contact__card-title">Instagram</h3>
-                            <span className="contact__card-data">@dean_harefa</span>
-
-                            <a href="https://www.instagram.com/dean_harefa/" className="contact__button">Write me <i className="bx bx-right-arrow-alt contact__button-icon"></i></a>
-                        </div>
+                                {item.url && (
+                                    <a
+                                        href={item.url}
+                                        target={item.url.startsWith('mailto:') ? undefined : '_blank'}
+                                        rel={item.url.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+                                        className="contact__button"
+                                    >
+                                        {item.buttonText || 'Write me'}{' '}
+                                        <i className="bx bx-right-arrow-alt contact__button-icon"></i>
+                                    </a>
+                                )}
+                            </div>
+                        ))}
                     </div>
                 </div>
 
                 <div className="cotact__content">
-                    <h3 className="contact__title">Write me your job offer</h3>
+                    <h3 className="contact__title">{contact.formTitle || 'Write me your job offer'}</h3>
 
                     <form ref={form} onSubmit={sendEmail} className="contact__form">
                         <div className="contact__form-div">
@@ -147,7 +145,7 @@ const validateForm = () => {
                         <button className="button button--flex">
                             Send Message
                             <svg
-                                class="button__icon"
+                                className="button__icon"
                                 xmlns="http://www.w3.org/2000/svg"
                                 width="24"
                                 height="24"
